@@ -287,6 +287,9 @@ function observeActivePlayer(pick, listener) {
 }
 
 function pickMediaPlayer(player) {
+	const current = player?.playbackState?.currentMediaPlayer?.value;
+	if (current) return current;
+
 	const store = player?.mediaController?.mediaPlayersStore?.value;
 	if (!store || typeof store !== "object") return null;
 
@@ -354,7 +357,41 @@ function observeAudioElement(listener) {
 	}
 
 	const unsubscribe = observeActivePlayer(
-		(player) => pickMediaPlayer(player)?.currentAudioElement ?? null,
+		(player) => ({
+			onChange(notify) {
+				let unsubscribeElement = null;
+				let retryTimer = null;
+				let stopped = false;
+
+				function bindElement() {
+					if (stopped) return;
+					clearTimeout(retryTimer);
+					unsubscribeElement?.();
+					unsubscribeElement = null;
+					notify(null);
+					const observable = pickMediaPlayer(player)?.currentAudioElement;
+					if (typeof observable?.onChange !== "function") {
+						retryTimer = setTimeout(bindElement, OBSERVE_RETRY_MS);
+						return;
+					}
+					unsubscribeElement = observable.onChange(notify);
+				}
+
+				const current = player.playbackState?.currentMediaPlayer;
+				const unsubscribeMedia =
+					typeof current?.onChange === "function"
+						? current.onChange(bindElement)
+						: null;
+				bindElement();
+
+				return () => {
+					stopped = true;
+					clearTimeout(retryTimer);
+					unsubscribeElement?.();
+					unsubscribeMedia?.();
+				};
+			},
+		}),
 		(el) => attach(el),
 	);
 
