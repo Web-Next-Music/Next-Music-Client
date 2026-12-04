@@ -242,7 +242,8 @@ function mainConfig() {
 					]),
 				),
 
-				external: (id) => {
+				external: (id, _parentId, isResolved) => {
+					if (isResolved) return false;
 					if (id === "electron") return true;
 					if (builtinModules.includes(id)) return true;
 					if (id.startsWith("node:")) return true;
