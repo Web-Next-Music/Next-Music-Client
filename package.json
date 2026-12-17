@@ -118,16 +118,16 @@
 		"concurrently": "^10.1.0",
 		"cross-env": "^10.1.0",
 		"dotenv": "^18.0.10",
-		"electron": "^45.7.0",
+		"electron": "^45.8.1",
 		"electron-builder": "^26.18.0",
 		"esbuild": "^0.28.2",
 		"html-minifier-terser": "^7.2.0",
 		"lightningcss": "^1.33.0",
 		"lit": "^3.3.3",
-		"sass": "^1.109.0",
+		"sass": "^2.1.0",
 		"scss": "^0.2.4",
 		"terser": "^5.51.4",
-		"vite": "^8.4.2",
+		"vite": "^8.4.4",
 		"vite-plugin-electron": "^1.2.0"
 	},
 	"dependencies": {
@@ -139,9 +139,9 @@
 		"@xhayper/discord-rpc": "^1.5.1",
 		"electron-updater": "^6.8.11",
 		"mdui": "^2.1.5",
-		"prettier": "^3.10.2",
+		"prettier": "^3.10.3",
 		"sucrase": "^3.35.1",
-		"ws": "^8.23.2",
+		"ws": "^8.23.3",
 		"zod": "^4.6.7"
 	}
 }
