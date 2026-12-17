@@ -148,7 +148,7 @@ export function createWindow(config) {
 	});
 
 	mainWindow.earlyAddonsReady = registerEarlyAddons(mainWindow);
-	setupCSP();
+	mainWindow.cspReady = setupCSP();
 	setupTitleBarEvents();
 	setupInputHandlers();
 	setupLoadHandlers();
@@ -165,10 +165,43 @@ export function createWindow(config) {
 	function setupCSP() {
 		session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
 			const headers = details.responseHeaders || {};
-			delete headers["content-security-policy"];
-			delete headers["Content-Security-Policy"];
+			for (const name of Object.keys(headers)) {
+				if (name.toLowerCase() === "content-security-policy") {
+					delete headers[name];
+				}
+			}
 			callback({ responseHeaders: headers });
 		});
+
+		const { webContents } = mainWindow;
+		const bypassPageCSP = () => {
+			if (mainWindow.isDestroyed()) return Promise.resolve();
+			try {
+				if (!webContents.debugger.isAttached()) {
+					webContents.debugger.attach("1.3");
+				}
+			} catch (error) {
+				console.error("[CSP] Debugger attach failed:", error);
+				return Promise.resolve();
+			}
+			return webContents.debugger
+				.sendCommand("Page.setBypassCSP", { enabled: true })
+				.catch((error) => console.error("[CSP] Bypass failed:", error));
+		};
+
+		webContents.on(
+			"did-start-navigation",
+			(_event, _url, isInPlace, isMainFrame) => {
+				if (isMainFrame && !isInPlace && !webContents.debugger.isAttached()) {
+					void bypassPageCSP();
+				}
+			},
+		);
+
+		return webContents
+			.loadURL("about:blank")
+			.catch(() => {})
+			.then(bypassPageCSP);
 	}
 
 	function setupTitleBarEvents() {

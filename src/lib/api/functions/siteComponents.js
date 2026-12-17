@@ -54,7 +54,12 @@ function isTextType(type) {
 }
 
 function isIconType(type) {
-	return /iconsCollection/.test(typeSource(type));
+	const src = typeSource(type);
+	if (/iconsCollection/.test(src)) return true;
+	return (
+		hasKeys(firstDestructureKeys(src), "focusable", "variant", "size") &&
+		src.includes('"root_size_"')
+	);
 }
 
 function isReactMod(m) {

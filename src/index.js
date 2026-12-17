@@ -214,6 +214,7 @@ app.whenReady().then(async () => {
 	mainWindow = createWindow(config);
 	global.mainWindow = mainWindow;
 	await mainWindow.earlyAddonsReady;
+	await mainWindow.cspReady;
 
 	const targetUrl = "https://music.yandex.ru/";
 

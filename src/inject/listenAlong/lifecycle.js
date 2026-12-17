@@ -1,4 +1,3 @@
-(function () {
 	function startObserver() {
 		if (observerStarted) return;
 		observerStarted = true;

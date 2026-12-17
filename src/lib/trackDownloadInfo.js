@@ -112,10 +112,33 @@ export function buildMp3Url({ host, path, ts, s }) {
 	return `https://${host}/get-mp3/${hash}/${ts}${path}`;
 }
 
+const YANDEX_HOST = /^[-a-z\d.]+\.yandex\.(net|ru)$/i;
+const MAX_REDIRECTS = 5;
+
+async function fetchYandex(url, options) {
+	let current = new URL(url);
+	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+		if (
+			current.protocol !== "https:" ||
+			!YANDEX_HOST.test(current.hostname) ||
+			current.username ||
+			current.password ||
+			current.port
+		)
+			throw new Error("Untrusted download URL");
+		const response = await fetch(current, { ...options, redirect: "manual" });
+		const location = response.headers.get("location");
+		if (response.status < 300 || response.status >= 400 || !location)
+			return response;
+		await response.body?.cancel();
+		current = new URL(location, current);
+	}
+	throw new Error("Too many download redirects");
+}
+
 export async function downloadTrackAudio(event, trackId) {
 	const { url } = await resolveTrackDownload(event, trackId);
-	const response = await fetch(url, {
-		redirect: "error",
+	const response = await fetchYandex(url, {
 		signal: AbortSignal.timeout(120000),
 	});
 	if (!response.ok)
@@ -146,8 +169,7 @@ export async function resolveTrackDownload(event, trackId) {
 	)
 		throw new Error("Invalid download-info URL");
 	descriptorUrl.protocol = "https:";
-	const descriptor = await fetch(descriptorUrl, {
-		redirect: "error",
+	const descriptor = await fetchYandex(descriptorUrl, {
 		signal: AbortSignal.timeout(20000),
 		credentials: "omit",
 	});

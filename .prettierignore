@@ -8,3 +8,5 @@ src/inject/downloader/button.js
 src/inject/downloader/utils.js
 src/inject/visualizer/bootstrap.js
 src/inject/visualizer/startup.js
+src/inject/listenAlong/bootstrap.js
+src/inject/listenAlong/lifecycle.js
